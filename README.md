@@ -26,7 +26,7 @@ HookLink is a Mac app that turns your own dump of Ocarina of Time into an iPhone
 | Frame rate | ✅ 60 fps is the default again (1.8.5). 30 fps + frame generation looks like 60 and runs cooler. ⚠️ Busy areas can still dip |
 | Stutter the first time you enter an area | ⚠️ Happens once; the next start prepares that area |
 | First start after installing | ⚠️ Long "Preparing shaders" screen, a few minutes, once |
-| iPhone 17 family (A19) | ✅ Runs on a 17 Pro (tested by a player): 30 fps + frame generation recommended. ⚠️ The 8 GB iPhone 17 closed after the opening movie on X4 (issue 11); X5 uses less memory at startup there, not yet confirmed |
+| iPhone 17 family (A19) | ✅ Runs on a 17 Pro (tested by a player): 30 fps + frame generation recommended. ✅ The 8 GB iPhone 17 no longer closes after the opening movie since X5 (issue 11, confirmed by the player who reported it) |
 | iPhone 16 Pro / 16 Pro Max (A18 Pro) | ❓ Not tested yet; 8 GB of memory, so the game may close in busy areas |
 | Mac (This Mac) | ❓ New in 1.8 and not tested yet |
 | Older iPhones | ❌ Not supported (memory and graphics) |

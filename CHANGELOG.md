@@ -1,5 +1,41 @@
 # Changelog
 
+## X6 (7.0)
+
+HookLink X6 brings the newest nxnative, with its Ocarina of Time speed fixes and a lighter start, *Quit Game* and *Mute sound* in the in-game menu, and a fix for frame generation's memory use when the picture changes size.
+
+### Before you update
+
+- **The shaders recompile.** nxnative's shader translator changed again, so the first build after updating takes about an hour. Keep the Mac plugged in.
+- **The first start on the phone prepares pipelines again**, behind the progress screen. It is shorter and lighter than before (below). Keep the phone plugged in and cool while it runs.
+
+### New
+
+- **Quit Game** (at the bottom of the in-game menu, from nxnative): closes the game cleanly. A game that keeps its saves in memory until it closes gets the time to write them first.
+- **Mute sound** (Settings → Game and the in-game menu, from nxnative): silences the game at once, and is remembered for the next start.
+- **Hardware keyboards and the touch controls** (from nxnative): the touch controls now hide when you press a key the game uses, not as soon as a keyboard is connected. An iPad in a keyboard case kept them hidden all the time.
+- **Switch 2 Pro Controller back buttons** (GL and GR) can be given a button with `DM_PAD_MAP` in `env.txt` (from nxnative). They do nothing unless you map them.
+
+### Faster and smoother
+
+- **The newest nxnative**, about 750 changes since X5, including:
+  - **Ocarina of Time speed fixes:** nxnative compared its renderer with kid-with-sword-remake's on Ocarina and fixed three slowdowns: draws split into about 17 extra render passes every frame, a texture cache that dropped and rebuilt the same entries every frame, and about 1,100 needless texture uploads a run. On nxnative's test Mac the CPU time to send a frame fell by 15–20% and the passes in a frame from 117 to about 100.
+  - **A lighter start:** with Metal 4 pipelines and the pipeline archive (every iPhone build), the startup preparation now only compiles what the archive is missing, and keeps nothing in memory. Before, it loaded every pipeline on its list into memory before the first frame, which took gigabytes on large lists. The *Startup shader limit* no longer applies to these builds.
+  - **Less memory for pipelines during play:** pipelines the game loaded used to stay in memory for the whole session. Now the ones not used for a while are dropped and loaded from the archive again when they are needed. nxnative measured 15,000 of Ocarina's pipelines on a Mac: peak memory went from about 1,050 MB to 410 MB.
+  - **More pipeline lists for Ocarina of Time** collected from players: Ocarina's list grew from about 66,000 to 91,000 rows since X5 (HookLink players' own rows kept), so fewer places stutter the first time you visit them.
+
+### Fixes
+
+- **Frame generation's memory when the picture changes size** (HookLink's MetalFX engine): switching between handheld and docked, or turning Wide view on and off, made a new MetalFX frame interpolator every time, and each one kept about 44 MB that was never given back (measured on an iPhone with the A20 Pro, nxnative issue 4127). X6 keeps the last three and takes one again when the picture goes back to its size.
+- **New depth and stencil targets** (from nxnative): a target first drawn through a view of only its depth could keep old data in its stencil. nxnative's version of the zero-by-clear change from kid-with-sword-remake checks this. HookLink X5 had an older copy of that change, which X6 drops.
+- **TV and monitor picture** (from nxnative): over HDMI the picture is no longer shrunk inside black borders on screens that report overscan.
+- **Sound over HDMI** (from nxnative): adapters and TVs that report surround sound but only play stereo no longer go silent.
+- **Performance HUD:** its setting now notes that Apple's Metal HUD slows the game down over long sessions on iPadOS 26.2, and likely iOS 26.2 too. nxnative traced a player's slowdown to Apple's HUD library leaking memory while it is loaded (nxnative issue 4060). HookLink loads it only while the Performance HUD is on, so leave it off while you play.
+
+### Known issues
+
+- GPU occlusion is still experimental and off by default.
+
 ## X5 (6.0)
 
 HookLink X5 brings the newest nxnative, kid-with-sword-remake's latest iPhone work, a second frame generation engine, and a fix for 8 GB iPhones that closed when the first 3D scene loaded.

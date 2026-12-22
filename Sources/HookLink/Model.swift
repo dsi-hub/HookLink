@@ -319,8 +319,8 @@ final class HookLink: ObservableObject {
             args += ["--platform", "mac-app", "--allow-damaged", "--env-file", resources.appendingPathComponent("presets/mac.env").path]
         } else {
             args += ["--platform", "ios", "--romfs", "separate", "--allow-damaged", "--env-file", resources.appendingPathComponent("presets/iphone.env").path]
-            // the archive for this GPU (over 4 GB for the A20 Pro); without it the first start prepares the pipelines on the phone. Leaving --gpu out is not enough:
-            // the engine then takes the profile's pso_gpu (applegpu_g19p for Ocarina) and packs the archive anyway
+            // the archive for this GPU (over 4 GB for the A20 Pro); without it the first start prepares the pipelines on the phone. "none" for a small IPA: before X6 the engine took
+            // the profile's pso_gpu (applegpu_g19p for Ocarina) when --gpu was left out; nxnative main retired that key (X6), and --gpu stays explicit either way
             args += ["--gpu", smallIPA ? "none" : gpu]
         }
         args += ["--work-dir", workDir.path, "-o", product.path, "--progress", "json"]
@@ -345,7 +345,9 @@ final class HookLink: ObservableObject {
         // (test36), which warmed the phone into the fair thermal state in about 4 minutes, after which the CPU clock halved and frames dropped
         if !isMac { buildEnv["DM_FRAMEGEN_SCALE_DEFAULT"] = "0.75" }
         // X5: the startup shader limit starts at 30,000 rows with the pipeline archive (20,000 on the 8 GB A18 Pro). The whole-game list (about 62,000 rows) held 2.5 GB before
-        // play on a 12 GB iPhone 18 Pro (kid-with-sword-remake L9.3); past the limit a pipeline comes from the archive at its first draw. A small IPA has no archive: no limit
+        // play on a 12 GB iPhone 18 Pro (kid-with-sword-remake L9.3); past the limit a pipeline comes from the archive at its first draw. A small IPA has no archive: no limit.
+        // X6: with Metal 4 pipelines and the archive (every iPhone build since nxnative #4007) startup only compiles what the archive lacks and holds nothing, so the limit
+        // applies only when the game falls back to the MTLDevice path
         if !isMac && !smallIPA { buildEnv["DM_PSO_WARM_MAX_DEFAULT"] = gpu == "g17p" ? "20000" : "30000" }
         let status = await r.run(args, cwd: engine, env: toolEnv.merging(buildEnv) { a, _ in a }) { line in
             guard let data = line.data(using: .utf8), let ev = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let kind = ev["ev"] as? String else {
